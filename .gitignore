@@ -126,6 +126,7 @@ dist
 .tern-port
 
 # Stores Visual Studio Code versions used for testing Visual Studio Code extensions
+.vscode
 .vscode-test
 
 # pnpm
