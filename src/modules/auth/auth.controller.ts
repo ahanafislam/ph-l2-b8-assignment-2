@@ -3,6 +3,7 @@ import { validateSignup } from "./auth.validation";
 import authService from "./auth.service";
 import sendResponse from "../../utils/sendResponse";
 
+// * User Registration
 async function signup(req: Request, res: Response) {
     const payload = validateSignup(req.body);
     const user = await authService.signup(payload);
@@ -15,8 +16,12 @@ async function signup(req: Request, res: Response) {
     });
 }
 
+// * User Login
+async function login(req: Request, res: Response) {}
+
 const authController = {
     signup,
+    login,
 };
 
 export default authController;

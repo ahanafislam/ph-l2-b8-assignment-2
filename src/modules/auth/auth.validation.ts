@@ -1,6 +1,7 @@
 import { USER_ROLE, type FieldError } from "../../types";
 import { AppError } from "../../utils/AppError";
 
+// * :: Signup Validation ::
 export function validateSignup(payload: any) {
     const { name, email, password, role } = payload ?? {};
     const errors: FieldError[] = [];
@@ -40,8 +41,37 @@ export function validateSignup(payload: any) {
     
     return {
         name: name.trim(),
-        email: email.trim().toLowerCase(),
+        email: email.trim(),
         password,
         role
     }
+}
+
+// * :: Login Validation ::
+export function validateLogin(payload: any) {
+    const { email, password } = payload ?? {}; 
+    const errors: FieldError[] = [];
+
+     if (typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email.trim())) {
+        errors.push({
+            field: "email",
+            message: "Please provide valid email",
+        });
+    }
+
+    if (typeof password !== "string" || !password) {
+        errors.push({
+            field: "password",
+            message: "Password is required",
+        });
+    }
+
+ 
+    if(errors.length) throw new AppError("Validation Error", 400, errors);
+
+    return {
+        email: email.trim(),
+        password
+    }
+
 }
