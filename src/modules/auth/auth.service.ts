@@ -1,9 +1,11 @@
 import bcrypt from "bcryptjs";
-import type { ISignup } from "./auth.interface";
+import jwt, { type SignOptions } from "jsonwebtoken";
+import type { ILogin, ISignup } from "./auth.interface";
 import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
+import config from "../../config/env";
 
-// * For handle user registration
+// * :: User Registration Service ::
 async function signup(payload: ISignup) {
     const { name, email, password, role } = payload;
 
@@ -12,8 +14,8 @@ async function signup(payload: ISignup) {
         `SELECT id FROM users WHERE email = $1`,
         [email],
     );
-    
-    if(findUserIdWithEmail.rows.length > 0) {
+
+    if (findUserIdWithEmail.rows.length > 0) {
         throw new AppError("Email already registered", 409);
     }
 
@@ -32,8 +34,61 @@ async function signup(payload: ISignup) {
     return result.rows[0];
 }
 
+// * :: User Login Service ::
+async function login(payload: ILogin) {
+    // * Check user is exist or not
+    const { email, password } = payload;
+
+    const user = await pool.query(
+        `
+        SELECT *
+        FROM users
+        WHERE email = $1
+    `,
+        [email],
+    );
+
+    if (user.rowCount === 0) {
+        throw new AppError("Invalid email or password", 401);
+    }
+
+    // ** Check password is match or not
+    const matchPassword = await bcrypt.compare(password, user.rows[0].password);
+
+    if (!matchPassword) {
+        throw new AppError("Invalid email or password", 401);
+    }
+
+    // * If all pass then generate the jwt token
+    const jwtPayload = {
+        id: user.rows[0].id,
+        role: user.rows[0].role,
+    };
+    
+    const accessToken = jwt.sign(
+        jwtPayload,
+        config.jwt_secret,
+        {
+            expiresIn: config.jwt_expires_in
+        } as SignOptions
+    );
+
+    const data = {
+        token: accessToken,
+        user: {
+            id: user.rows[0].id,
+            name: user.rows[0].name,
+            email: user.rows[0].email,
+            role: user.rows[0].role,
+        }
+    }
+    
+    return data;
+}
+
 const authService = {
     signup,
+    login,
 };
 
 export default authService;

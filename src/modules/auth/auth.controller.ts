@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { validateSignup } from "./auth.validation";
+import { validateLogin, validateSignup } from "./auth.validation";
 import authService from "./auth.service";
 import sendResponse from "../../utils/sendResponse";
 
@@ -17,7 +17,17 @@ async function signup(req: Request, res: Response) {
 }
 
 // * User Login
-async function login(req: Request, res: Response) {}
+async function login(req: Request, res: Response) {
+    const payload = validateLogin(req.body);
+    const data = await authService.login(payload);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Login successful",
+        data: data,
+    });
+}
 
 const authController = {
     signup,
