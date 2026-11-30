@@ -5,6 +5,7 @@ import express, {
 } from "express";
 import cors from "cors";
 import globalErrorHandler from "./middleware/error.middleware";
+import authRoutes from "./modules/auth/auth.route";
 
 const app: Application = express();
 
@@ -22,6 +23,9 @@ app.get("/", (req: Request, res: Response) => {
         message: "This a api project of an Event & Ticket Booking Platform.",
     });
 });
+
+// * Auth Routes
+app.use("/api/v1/auth", authRoutes);
 
 app.use(globalErrorHandler);
 
