@@ -4,6 +4,7 @@ import express, {
     type Response,
 } from "express";
 import cors from "cors";
+import globalErrorHandler from "./middleware/error.middleware";
 
 const app: Application = express();
 
@@ -21,5 +22,7 @@ app.get("/", (req: Request, res: Response) => {
         message: "This a api project of an Event & Ticket Booking Platform.",
     });
 });
+
+app.use(globalErrorHandler);
 
 export default app;
