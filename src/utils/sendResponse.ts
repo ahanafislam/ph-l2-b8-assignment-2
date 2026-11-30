@@ -6,7 +6,7 @@ export interface IResponse<T> {
     success: boolean;
     message: string;
     data?: T; 
-    errors?: FieldError[];
+    errors?: FieldError[] | undefined;
 }
 
 export default function sendResponse<T>(res: Response, responseData: IResponse<T>) {
