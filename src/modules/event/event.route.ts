@@ -20,6 +20,14 @@ router.get("/", eventController.getAllEvents);
 // * GET Single Event By Id: /api/v1/events/:id
 router.get("/:id", eventController.getSingleEventById);
 
+// * PATCH Event /api/v1events/:id
+router.patch(
+    "/:id",
+    auth,
+    permission(USER_ROLE.organizer),
+    eventController.updateEvent,
+);
+
 const eventRoutes = router;
 
 export default eventRoutes;

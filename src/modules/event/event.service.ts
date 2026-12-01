@@ -1,6 +1,6 @@
 import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
-import type { ICreateEvent } from "./event.interface";
+import type { ICreateEvent, IUpdateEvent } from "./event.interface";
 
 // * :: Create Event Service ::
 async function createEvent(payload: ICreateEvent, organizer_id: number) {
@@ -77,16 +77,98 @@ async function getSingleEventById(id: number) {
         ...rest,
         organizer: organizerResult.rows[0],
         created_at,
-        updated_at
+        updated_at,
     };
 
     return eventDetail;
+}
+
+// * :: Partially Update (PATCH) Event Service ::
+async function updateEvent(
+    id: number,
+    organizer_id: number,
+    payload: IUpdateEvent,
+) {
+    const { title, description, category, date, location, total_seats, price } =
+        payload;
+
+    // * Check event is exist or not
+    const findEvent = await pool.query(`SELECT * FROM events WHERE id = $1`, [
+        id,
+    ]);
+    const event = findEvent.rows[0];
+
+    if (!event) {
+        throw new AppError("Event not found", 404);
+    }
+
+    // * Check the user is owner or not
+    if (event.organizer_id !== organizer_id) {
+        throw new AppError("Forbidden: you can update only your event", 403);
+    }
+
+    // * Change available_sets number if need
+    let available_seats = event.available_seats;
+
+    if (total_seats !== undefined) {
+        const soldResult = await pool.query(
+            `
+            SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+            FROM bookings
+            WHERE event_id = $1 AND status = 'confirmed'
+        `,
+            [id],
+        );
+
+        const sold = Number(soldResult.rows[0].sold);
+
+        available_seats = total_seats - sold;
+
+        if (available_seats < 0) {
+            throw new AppError(
+                "total_seats can't be lower than tickets already sold",
+                400,
+            );
+        }
+    }
+
+    // * Update the event
+    const result = await pool.query(
+        `
+            UPDATE events SET
+                title = COALESCE($1, title),
+                description = COALESCE($2, description),
+                category = COALESCE($3, category),
+                date = COALESCE($4, date),
+                location = COALESCE($5, location),
+                total_seats = COALESCE($6, total_seats),
+                available_seats = $7,
+                price = COALESCE($8, price),
+                updated_at = NOW()
+            WHERE id = $9
+            RETURNING *
+        `,
+        [
+            title,
+            description,
+            category,
+            date,
+            location,
+            total_seats,
+            available_seats,
+            price,
+            id,
+        ],
+    );
+
+    return result.rows[0];
 }
 
 const eventService = {
     createEvent,
     getAllEvents,
     getSingleEventById,
+    updateEvent,
 };
 
 export default eventService;

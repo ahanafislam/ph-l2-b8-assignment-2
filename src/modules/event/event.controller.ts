@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { validateCreateEvent } from "./event.validation";
+import { validateCreateEvent, validateUpdateEvent } from "./event.validation";
 import eventService from "./event.service";
 import sendResponse from "../../utils/sendResponse";
 import parseId from "../../utils/parseId";
@@ -46,10 +46,24 @@ async function getSingleEventById(req: Request, res: Response) {
     });
 }
 
+async function updateEvent(req: Request, res: Response) {
+    const id = parseId(req.params.id);
+    const payload = validateUpdateEvent(req.body);
+    const event = await eventService.updateEvent(id, req.user!.id, payload);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Event updated successfully",
+        data: event,
+    });
+}
+
 const eventController = {
     createEvent,
     getAllEvents,
     getSingleEventById,
+    updateEvent,
 };
 
 export default eventController;
