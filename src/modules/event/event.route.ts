@@ -6,13 +6,16 @@ import eventController from "./event.controller";
 
 const router = Router();
 
-// * /api/v1/events
+// * Create Event: /api/v1/events
 router.post(
     "/",
     auth,
     permission(USER_ROLE.organizer),
     eventController.createEvent,
 );
+
+// * GetAllEvents: /api/v1/events
+router.get("/", eventController.getAllEvents);
 
 const eventRoutes = router;
 

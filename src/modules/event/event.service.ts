@@ -1,6 +1,7 @@
 import { pool } from "../../config/db";
 import type { ICreateEvent } from "./event.interface";
 
+// * :: Create Event Service ::
 async function createEvent(payload: ICreateEvent, organizer_id: number) {
     const { title, description, category, date, location, total_seats, price } =
         payload;
@@ -29,8 +30,31 @@ async function createEvent(payload: ICreateEvent, organizer_id: number) {
     return result.rows[0];
 }
 
+// * :: GET All Events Service ::
+async function getAllEvents(search?: string) {
+    if (search) {
+        const result = await pool.query(
+            `
+            SELECT * FROM events
+            WHERE title ILIKE $1 OR description ILIKE $1
+            ORDER BY created_at DESC, id DESC
+        `,
+            [`%${search}%`],
+        );
+
+        return result.rows;
+    }
+
+    const result = await pool.query(
+        `SELECT * FROM events ORDER BY created_at DESC, id DESC`,
+    );
+    
+    return result.rows;
+}
+
 const eventService = {
     createEvent,
+    getAllEvents,
 };
 
 export default eventService;
