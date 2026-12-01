@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import { AppError } from "../../utils/AppError";
 import type { ICreateEvent } from "./event.interface";
 
 // * :: Create Event Service ::
@@ -48,13 +49,44 @@ async function getAllEvents(search?: string) {
     const result = await pool.query(
         `SELECT * FROM events ORDER BY created_at DESC, id DESC`,
     );
-    
+
     return result.rows;
+}
+
+// * :: GET Single Event Service ::
+async function getSingleEventById(id: number) {
+    const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [
+        id,
+    ]);
+
+    const event = eventResult.rows[0];
+
+    if (!event) {
+        throw new AppError("Event not found", 404);
+    }
+
+    const organizerResult = await pool.query(
+        `SELECT id, name, email FROM users WHERE id = $1`,
+        [event.organizer_id],
+    );
+
+    // ? Decorating Event Data
+    const { created_at, updated_at, ...rest } = event;
+
+    const eventDetail = {
+        ...rest,
+        organizer: organizerResult.rows[0],
+        created_at,
+        updated_at
+    };
+
+    return eventDetail;
 }
 
 const eventService = {
     createEvent,
     getAllEvents,
+    getSingleEventById,
 };
 
 export default eventService;

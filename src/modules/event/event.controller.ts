@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { validateCreateEvent } from "./event.validation";
 import eventService from "./event.service";
 import sendResponse from "../../utils/sendResponse";
+import parseId from "../../utils/parseId";
 
 // * :: Create Event Controller ::
 async function createEvent(req: Request, res: Response) {
@@ -33,9 +34,22 @@ async function getAllEvents(req: Request, res: Response) {
     });
 }
 
+async function getSingleEventById(req: Request, res: Response) {
+    const id = parseId(req.params.id);
+    const event = await eventService.getSingleEventById(id);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Event retrieved successfully",
+        data: event,
+    });
+}
+
 const eventController = {
     createEvent,
     getAllEvents,
+    getSingleEventById,
 };
 
 export default eventController;

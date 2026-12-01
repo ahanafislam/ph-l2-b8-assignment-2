@@ -14,8 +14,11 @@ router.post(
     eventController.createEvent,
 );
 
-// * GetAllEvents: /api/v1/events
+// * GET All Events: /api/v1/events
 router.get("/", eventController.getAllEvents);
+
+// * GET Single Event By Id: /api/v1/events/:id
+router.get("/:id", eventController.getSingleEventById);
 
 const eventRoutes = router;
 
