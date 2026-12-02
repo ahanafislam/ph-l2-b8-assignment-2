@@ -31,7 +31,7 @@ async function createBooking(payload: ICreateBooking, attendee_id: number) {
 
     // * Check Available seats exist or not
     if (event.available_seats < tickets_booked) {
-        throw new AppError("Tickets Sold Out or Insufficient seats", 400);
+        throw new AppError("Event's Tickets Sold Out or Insufficient available seats for this event", 400);
     }
 
     // * Calculate total_price
