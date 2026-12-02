@@ -164,11 +164,46 @@ async function updateEvent(
     return result.rows[0];
 }
 
+// * :: Delete Event Service ::
+async function deleteEvent(id: number, organizer_id: number) {
+    // * Check event is exist or not
+    const findEvent = await pool.query(`SELECT * FROM events WHERE id = $1`, [
+        id,
+    ]);
+    const event = findEvent.rows[0];
+
+    if (!event) {
+        throw new AppError("Event not found", 404);
+    }
+
+    // * Check the user is owner or not
+    if (event.organizer_id !== organizer_id) {
+        throw new AppError("Forbidden: you can delete only your event", 403);
+    }
+
+    // * Block delete if any confirmed booking exists
+    const confirmed = await pool.query(
+        `SELECT id FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
+        [id],
+    );
+
+    if (confirmed.rows.length > 0) {
+        throw new AppError(
+            "You can't delete this event. Because this event has confirmed bookings",
+            400,
+        );
+    }
+
+    // * Delete Event
+    await pool.query(`DELETE FROM events WHERE id = $1`, [id]);
+}
+
 const eventService = {
     createEvent,
     getAllEvents,
     getSingleEventById,
     updateEvent,
+    deleteEvent,
 };
 
 export default eventService;

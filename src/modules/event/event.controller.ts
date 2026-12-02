@@ -34,6 +34,7 @@ async function getAllEvents(req: Request, res: Response) {
     });
 }
 
+// * :: GET Single By ID Controller ::
 async function getSingleEventById(req: Request, res: Response) {
     const id = parseId(req.params.id);
     const event = await eventService.getSingleEventById(id);
@@ -46,6 +47,7 @@ async function getSingleEventById(req: Request, res: Response) {
     });
 }
 
+// * :: Update Event (PATCH) Controller ::
 async function updateEvent(req: Request, res: Response) {
     const id = parseId(req.params.id);
     const payload = validateUpdateEvent(req.body);
@@ -59,11 +61,26 @@ async function updateEvent(req: Request, res: Response) {
     });
 }
 
+// * :: DELETE Event Controller ::
+async function deleteEvent(req: Request, res: Response) {
+    const id = parseId(req.params.id);
+
+    await eventService.deleteEvent(id, req.user!.id);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Event deleted successfully",
+        data: null,
+    });
+}
+
 const eventController = {
     createEvent,
     getAllEvents,
     getSingleEventById,
     updateEvent,
+    deleteEvent,
 };
 
 export default eventController;

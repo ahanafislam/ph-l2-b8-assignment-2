@@ -28,6 +28,14 @@ router.patch(
     eventController.updateEvent,
 );
 
+// * DELETE Event /api/v1/events/:id
+router.delete(
+    "/:id",
+    auth,
+    permission(USER_ROLE.organizer),
+    eventController.deleteEvent,
+);
+
 const eventRoutes = router;
 
 export default eventRoutes;
