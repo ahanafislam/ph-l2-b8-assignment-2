@@ -5,7 +5,7 @@ EventHive is a backend API for an event and ticket booking system. Organizers ca
 
 ## Links
 
-- Live URL: live_link
+- Live URL: https://ph-l2-b8-assignment-2.vercel.app
 - GitHub: https://github.com/ahanafislam/ph-l2-b8-assignment-2
 - Interview video: https://drive.google.com/drive/folders/1pSn5R4QMeAKj_GGBovVTi0xyF6d5CkVz
 
@@ -75,7 +75,7 @@ JWT_EXPIRES_IN=1d
 
 ## API Endpoints
 
-Base URL: `/api/v1`
+Base URL: `https://ph-l2-b8-assignment-2.vercel.app/api/v1`
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
