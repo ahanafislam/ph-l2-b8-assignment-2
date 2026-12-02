@@ -16,8 +16,21 @@ async function createBooking(req: Request, res: Response) {
     });
 }
 
+// * :: GET User's Self Bookings ::
+async function getUserBookings(req: Request, res: Response) {
+    const bookings = await bookingService.getUserBookings(req.user!.id);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Bookings retrieved successfully",
+        data: bookings,
+    });
+}
+
 const bookingController = {
     createBooking,
+    getUserBookings
 };
 
 export default bookingController;

@@ -13,6 +13,9 @@ router.post(
     bookingController.createBooking,
 );
 
+// * GET User's Self Bookings: /api/v1/bookings
+router.get("/", auth, bookingController.getUserBookings);
+
 const bookingRoutes = router;
 
 export default bookingRoutes;

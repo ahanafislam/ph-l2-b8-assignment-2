@@ -2,6 +2,7 @@ import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
 import type { ICreateBooking } from "./booking.interface";
 
+// * :: Create Booking Service ::
 async function createBooking(payload: ICreateBooking, attendee_id: number) {
     const { event_id, tickets_booked } = payload;
 
@@ -31,7 +32,10 @@ async function createBooking(payload: ICreateBooking, attendee_id: number) {
 
     // * Check Available seats exist or not
     if (event.available_seats < tickets_booked) {
-        throw new AppError("Event's Tickets Sold Out or Insufficient available seats for this event", 400);
+        throw new AppError(
+            "Event's Tickets Sold Out or Insufficient available seats for this event",
+            400,
+        );
     }
 
     // * Calculate total_price
@@ -55,12 +59,53 @@ async function createBooking(payload: ICreateBooking, attendee_id: number) {
         `,
         [event_id, attendee_id, tickets_booked, total_price],
     );
-    
+
     return result.rows[0];
+}
+
+// * :: GET User's self Bookings Service ::
+async function getUserBookings(user_id: number) {
+    const result = await pool.query(
+        `
+            SELECT
+                b.id,
+                b.tickets_booked,
+                b.total_price,
+                b.status,
+                b.created_at,
+                e.id AS event_id,
+                e.title,
+                e.date,
+                e.location
+            FROM bookings b
+            JOIN events e ON e.id = b.event_id
+            WHERE b.attendee_id = $1
+            ORDER BY b.created_at DESC, b.id DESC
+        `,
+        [user_id],
+    );
+    
+    // * Decorate Data
+    const data = result.rows.map((row) => ({
+        id: row.id,
+        event: {
+            id: row.event_id,
+            title: row.title,
+            date: row.date,
+            location: row.location,
+        },
+        tickets_booked: row.tickets_booked,
+        total_price: row.total_price,
+        status: row.status,
+        created_at: row.created_at,
+    }));
+    
+    return data;
 }
 
 const bookingService = {
     createBooking,
+    getUserBookings,
 };
 
 export default bookingService;
