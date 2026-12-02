@@ -18,6 +18,15 @@ export default function globalErrorHandler(
         });
     }
 
+    // * This is for if user make any syntax error in JSON body
+    if (error instanceof SyntaxError && "body" in error) {
+        return sendResponse(res, {
+            statusCode: 400,
+            success: false,
+            message: "Invalid JSON body",
+        });
+    }
+
     // * Log the error in terminal
     console.error(error);
 
